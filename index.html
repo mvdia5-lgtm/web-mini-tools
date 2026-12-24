@@ -1,74 +1,161 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fluid type · Web mini tools</title>
-<style>
-*{box-sizing:border-box}
-body{margin:6vh auto;padding:0 5%;max-width:980px;background:#f6f5ee;color:#192923;font:16px/1.5 system-ui}
-header{display:flex;justify-content:space-between;border-bottom:1px solid;padding-bottom:18px;font: bold 14px monospace}
-h1{font-size:clamp(42px,8vw,82px);letter-spacing:-.065em;margin:40px 0 0;line-height:1.1}
-p{margin:12px 0 32px}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:16px}
-label{font-size:14px;font-weight:600}
-input,button{border:1px solid #bbc3b9;background:white;border-radius:8px;padding:12px;font:inherit}
-input{display:block;width:100%;margin-top:6px;font-size:20px}
-section{margin-top:26px;padding:clamp(16px,4vw,36px);background:#193a32;color:white;border-radius:16px}
-small{color:#c1fa89;font:14px monospace}
-aside{font-weight:600;letter-spacing:-.045em;margin:32px 0;overflow-wrap:anywhere}
-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid #638077;padding-top:20px}
-code{overflow-wrap:anywhere}
-button{background:#c1fa89;color:#193a32;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-</style>
-<header>WEB MINI TOOLS <span>01 / CSS</span></header>
-<main>
-<h1>Fluid type</h1>
-<p>Choose two font sizes and the viewport widths where they take effect. All values are in pixels.</p>
-<form>
-<label>Minimum size<input type="number" value="24" step="any" required></label>
-<label>Maximum size<input type="number" value="68" step="any" required></label>
-<label>Start width<input type="number" value="360" step="any" required></label>
-<label>End width<input type="number" value="1440" step="any" required></label>
-</form>
-<section>
-<small></small>
-<aside>From pocket to desktop.</aside>
-<footer><code aria-live="polite"></code><button>Copy CSS</button></footer>
-</section>
-</main>
-<script src="fluid.js"></script>
-<script>
-const preview=document.querySelector('aside')
-const output=document.querySelector('code')
-const button=document.querySelector('button')
-function update(){
-  button.textContent='Copy CSS'
-  try {
-    const size=fluid(...Array.from(document.querySelectorAll('input'),input=>input.valueAsNumber))
-    preview.style.fontSize=size
-    output.textContent='font-size: '+size+';'
-    button.disabled=false
-    preview.hidden=false
-    document.querySelector('small').textContent=innerWidth+'px viewport / '+getComputedStyle(preview).fontSize+' type'
-  } catch(error) {
-    output.textContent=error.message
-    button.disabled=true
-    preview.hidden=true
-    document.querySelector('small').textContent='Check your inputs'
-  }
-}
-button.onclick=async()=>{
-  try {
-    await navigator.clipboard.writeText(output.textContent)
-    button.textContent='Copied'
-  } catch {
-    window.getSelection().selectAllChildren(output)
-    button.textContent='Copy selected text manually'
-  }
-}
-document.addEventListener('input',update)
-window.addEventListener('resize',update)
-update()
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fluid type · Web mini tools</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 6vh auto;
+      padding: 0 5%;
+      max-width: 980px;
+      background: #f6f5ee;
+      color: #192923;
+      font: 16px/1.5 system-ui;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid;
+      padding-bottom: 18px;
+      font: bold 14px monospace;
+    }
+
+    h1 {
+      font-size: clamp(42px, 8vw, 82px);
+      letter-spacing: -.065em;
+      margin: 40px 0 0;
+      line-height: 1.1;
+    }
+
+    p { margin: 12px 0 32px; }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: 16px;
+    }
+
+    label { font-size: 14px; font-weight: 600; }
+
+    input, button {
+      border: 1px solid #bbc3b9;
+      background: white;
+      border-radius: 8px;
+      padding: 12px;
+      font: inherit;
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      margin-top: 6px;
+      font-size: 20px;
+    }
+
+    section {
+      margin-top: 26px;
+      padding: clamp(16px, 4vw, 36px);
+      background: #193a32;
+      color: white;
+      border-radius: 16px;
+    }
+
+    small { color: #c1fa89; font: 14px monospace; }
+
+    aside {
+      font-weight: 600;
+      letter-spacing: -.045em;
+      margin: 32px 0;
+      overflow-wrap: anywhere;
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      border-top: 1px solid #638077;
+      padding-top: 20px;
+    }
+
+    code { overflow-wrap: anywhere; }
+
+    button {
+      background: #c1fa89;
+      color: #193a32;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .5; }
+  </style>
+</head>
+<body>
+  <header>WEB MINI TOOLS <span>01 / CSS</span></header>
+  <main>
+    <h1>Fluid type</h1>
+    <p>Choose two font sizes and the viewport widths where they take effect. All values are in pixels.</p>
+    <form>
+      <label>Minimum size<input type="number" value="24" step="any" required></label>
+      <label>Maximum size<input type="number" value="68" step="any" required></label>
+      <label>Start width<input type="number" value="360" step="any" required></label>
+      <label>End width<input type="number" value="1440" step="any" required></label>
+    </form>
+    <section>
+      <small></small>
+      <aside>From pocket to desktop.</aside>
+      <footer>
+        <code aria-live="polite"></code>
+        <button>Copy CSS</button>
+      </footer>
+    </section>
+  </main>
+  <script src="fluid.js"></script>
+  <script>
+    const inputs = [...document.querySelectorAll('form input')]
+    const preview = document.querySelector('aside')
+    const details = document.querySelector('small')
+    const output = document.querySelector('code')
+    const copy = document.querySelector('button')
+
+    function update() {
+      copy.textContent = 'Copy CSS'
+      let size
+      try {
+        size = fluid(...inputs.map(input => input.valueAsNumber))
+      } catch (error) {
+        details.textContent = 'Check your inputs'
+        output.textContent = error.message
+        copy.disabled = true
+        preview.hidden = true
+        return
+      }
+
+      copy.disabled = false
+      preview.hidden = false
+      preview.style.fontSize = size
+      output.textContent = `font-size: ${size};`
+      details.textContent = `${innerWidth}px viewport / ${getComputedStyle(preview).fontSize} type`
+    }
+
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(output.textContent)
+        copy.textContent = 'Copied'
+      } catch {
+        window.getSelection().selectAllChildren(output)
+        copy.textContent = 'Copy selected text manually'
+      }
+    }
+
+    document.addEventListener('input', update)
+    window.addEventListener('resize', update)
+    update()
+  </script>
+</body>
 </html>
