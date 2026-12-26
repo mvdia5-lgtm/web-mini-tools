@@ -1,0 +1,22 @@
+name: Portfolio checks
+on:
+  push:
+    branches: ['portfolio-check/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install browser driver
+        run: npm install --prefix "$RUNNER_TEMP/driver" --no-audit --no-fund --ignore-scripts --fetch-retries=1 playwright-core@1.62.1
+      - run: node --test
+        env:
+          NODE_PATH: ${{ runner.temp }}/driver/node_modules
