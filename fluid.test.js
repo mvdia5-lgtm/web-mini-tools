@@ -19,7 +19,10 @@ test('rejects reversed sizes and identical breakpoints', () => {
   assert.throws(() => fluid(12, 20, 400, 400), RangeError)
 })
 
-test('rejects missing or zero values', () => {
+test('rejects missing or non-positive values', () => {
   assert.throws(() => fluid(NaN, 24, 320, 960), RangeError)
+  assert.throws(() => fluid(Infinity, 24, 320, 960), RangeError)
   assert.throws(() => fluid(0, 20, 320, 960), RangeError)
+  assert.throws(() => fluid(12, 20, -320, 960), RangeError)
+  assert.throws(() => fluid(12, 20, 320, 0), RangeError)
 })
